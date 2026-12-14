@@ -67,23 +67,39 @@ module.exports = async (req, res) => {
 
   // yazının kendisi (JS çalışmasa da tam metin görünür; post.js yüklenince seçili dilde yeniden çizer)
   const cta = CTA_SLUGS.has(slug) ? '<aside class="yazi-cta"><h3>Projenizi konuşalım</h3><p>Aklınızda bir site, uygulama ya da işinizi kolaylaştıracak bir araç varsa ihtiyacınızı birlikte netleştirelim.</p><a class="btn" href="/iletisim/?konu=is">İletişime geçin</a></aside>' : "";
-  const govdeHtml = md(p.body);
+  let govdeHtml = md(p.body);
+  // öne çıkan görsel (metnin ilk bloğu) yazı başlığının yanına alınır
+  let kapak = "";
+  govdeHtml = govdeHtml.replace(/^<figure class="kapak">[\s\S]*?<\/figure>\n?/, (m) => { kapak = m; return ""; });
+  if (!kapak && p.cover) kapak = `<figure class="kapak"><img src="${esc(p.cover)}" alt="" width="1200" height="675" fetchpriority="high"></figure>`;
+  const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  const SAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   // İçindekiler: metindeki ara başlıklar (h2) — md() her başlığa bağlantı kimliği verir
-  const basliklar = [...govdeHtml.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((m) => `<li><a href="#${m[1]}">${m[2].replace(/<[^>]+>/g, "")}</a></li>`);
+  const bas = [...govdeHtml.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((m) => ({ id: m[1], t: m[2].replace(/<[^>]+>/g, "") }));
+  const iki = (n) => String(n).padStart(2, "0");
+  const toc = bas.length > 1 ? `<aside class="y-yan" aria-label="Bu yazıda"><nav class="y-icindekiler"><p class="y-etiket">Bu yazıda</p><ol>${bas.map((h, i) => `<li><a href="#${h.id}"><span>${iki(i + 1)}</span>${h.t}</a></li>`).join("")}</ol></nav></aside>` : "";
+  const tocMobil = bas.length > 1 ? `<details class="y-mobil-ic"><summary>Bu yazıda</summary><ol>${bas.map((h, i) => `<li><a href="#${h.id}"><span>${iki(i + 1)}</span>${h.t}</a></li>`).join("")}</ol></details>` : "";
+  // başlık kartındaki iki kısayol: ilk bölüm ve (varsa) kontrol listesi / sık sorulan sorular
+  const son = bas.find((h) => /kontrol listesi/i.test(h.t)) || bas.find((h) => /sık sorulan/i.test(h.t));
+  const kisayol = bas.length ? `<p class="y-dugmeler"><a class="bt" href="#${bas[0].id}">Okumaya başla${SAG}</a>${son ? `<a class="bt bt-ikinci" href="#${son.id}">${/kontrol/i.test(son.t) ? "Kontrol listesine git" : "Sık sorulan sorular"}${SAG}</a>` : ""}</p>` : "";
+  const sira = all.filter((x) => SLUG.test(x.slug)), no = sira.findIndex((x) => x.slug === slug);
   const konu = (p.tags || [])[0];
-  const kunye = [["Yayın", tarih(p.publishedAt)], ["Okuma", p.readMin ? `${p.readMin} dakika` : ""], ["Konu", konu || ""]].filter((x) => x[1])
-    .map((x) => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("");
-  const yan = `<aside class="y-yan" aria-label="Yazı bilgileri"><div class="y-yapis"><a class="back" href="/blog/">← Tüm yazılar</a>` +
-    (kunye ? `<dl class="y-kunye">${kunye}</dl>` : "") +
-    (basliklar.length > 1 ? `<details class="y-icindekiler" open><summary>Bu yazıda</summary><ul>${basliklar.join("")}</ul></details>` : "") + `</div></aside>`;
-  const govde = yan + `<header class="y-bas"><h1>${esc(p.title)}</h1>${p.excerpt ? `<p class="y-ozet">${esc(p.excerpt)}</p>` : ""}</header>` +
-    (p.cover && !KAPAK_GOVDE.test(p.body || "") ? `<img class="cover" src="${esc(p.cover)}" alt="">` : "") + `<div class="prose">${govdeHtml}</div>${cta}`;
+  const ust = `<nav class="y-ust" aria-label="Blog"><a class="back" href="/blog/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tüm yazılar</a>${no >= 0 ? `<span>Yazı ${iki(no + 1)} / ${iki(sira.length)}</span>` : ""}</nav>`;
+  const meta = [tarih(p.publishedAt), p.readMin ? `${p.readMin} dakika okuma` : ""].filter(Boolean).map(esc).join('<span aria-hidden="true">/</span>');
+  const baslik = `<header class="y-bas${kapak ? "" : " y-bas-tek"}"><div class="y-bas-ic">${konu ? `<p class="y-konu"><span>${esc(konu)}</span></p>` : ""}<h1>${esc(p.title)}</h1>` +
+    (p.excerpt ? `<p class="y-ozet">${esc(p.excerpt)}</p>` : "") + (meta ? `<p class="y-meta">${meta}</p>` : "") + kisayol + `</div>${kapak}</header>` + tocMobil;
+  const govde = '<div class="y-ilerleme" aria-hidden="true"><span></span></div>' + ust + baslik + `<div class="y-duzen${toc ? "" : " y-duzen-tek"}">${toc}<div class="prose">${govdeHtml}</div></div>${cta}`;
+  // önceki / sonraki yazı
+  const onc = no > 0 ? sira[no - 1] : null, snr = no >= 0 && no < sira.length - 1 ? sira[no + 1] : null;
+  const gezinti = (onc || snr) ? `<nav class="y-gezinti" aria-label="Önceki ve sonraki yazı">${onc ? `<a class="onc" href="/blog/${esc(onc.slug)}/"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Önceki yazı</span>${esc(onc.title)}</a>` : "<span></span>"}${snr ? `<a class="snr" href="/blog/${esc(snr.slug)}/"><span>${SAG}Sonraki yazı</span>${esc(snr.title)}</a>` : ""}</nav>` : "";
   // 3 ilgili yazı: etiket örtüşmesi, sonra yenilik
   const mine = new Set(p.tags || []);
-  const ilgili = all.filter((x) => x.slug !== slug && SLUG.test(x.slug))
+  const ilgili = sira.filter((x) => x.slug !== slug)
     .map((x) => ({ x, n: (x.tags || []).filter((t) => mine.has(t)).length }))
     .sort((a, b) => b.n - a.n || String(b.x.publishedAt).localeCompare(String(a.x.publishedAt))).slice(0, 3).map((o) => o.x);
-  const rel = ilgili.length ? `<nav class="ilgili" aria-label="Diğer yazılar"><h2>Diğer yazılar</h2><ul>${ilgili.map((x) => `<li><a href="/blog/${esc(x.slug)}/">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" width="400" height="225">` : ""}<span>${esc(x.title)}</span></a></li>`).join("")}</ul></nav>` : "";
+  const kart = (x) => { const u = `/blog/${esc(x.slug)}/`, k = (x.tags || [])[0];
+    return `<article class="bk"><a class="bk-gorsel" href="${u}" tabindex="-1" aria-hidden="true">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" width="400" height="225">` : ""}</a><div class="bk-ic"><p class="bk-ust">${k ? `<span class="cat">${esc(k)}</span>` : ""}${x.readMin ? `<span>${x.readMin} dakika</span>` : ""}</p><h3><a class="lnk" href="${u}">${esc(x.title)}</a></h3><p class="bk-alt"><time datetime="${esc(String(x.publishedAt || "").slice(0, 10))}">${esc(tarih(x.publishedAt))}</time><a class="bk-ok" href="${u}" aria-label="${esc(x.title)} — Yazıyı oku">${OK}</a></p></div></article>`; };
+  const rel = gezinti + (ilgili.length ? `<section class="ilgili" aria-labelledby="ilgiliH"><h2 id="ilgiliH">Diğer yazılar</h2><div class="bgrid">${ilgili.map(kart).join("")}</div></section>` : "");
   html = html.replace(/<article class="card post" id="post">[\s\S]*?<\/article><div id="rel"><\/div>/, () =>
     `<article class="card post" id="post"><p class="small" data-i18n="missing" hidden id="missing">Bu yazı bulunamadı.</p>${govde}</article><div id="rel">${rel}</div>`);
   res.statusCode = 200;
