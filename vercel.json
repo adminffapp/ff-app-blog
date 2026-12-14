@@ -13,6 +13,18 @@
   {
    "source": "/sitemap-blog.xml",
    "destination": "/api/sitemap"
+  },
+  {
+   "source": "/projeler/:slug",
+   "destination": "/api/proje?slug=:slug"
+  },
+  {
+   "source": "/projeler/:slug/",
+   "destination": "/api/proje?slug=:slug"
+  },
+  {
+   "source": "/sitemap-projeler.xml",
+   "destination": "/api/sitemap?tur=proje"
   }
  ],
  "functions": {
@@ -21,6 +33,9 @@
   },
   "api/sitemap.js": {
    "includeFiles": "veri/icerik.json"
+  },
+  "api/proje.js": {
+   "includeFiles": "{projeler/index.html,veri/icerik.json}"
   }
  },
  "headers": [

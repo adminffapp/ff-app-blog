@@ -1,6 +1,7 @@
 // Yazı listelerini (arama motorlarının JavaScript çalıştırmadan görebileceği düz linkler) veri/icerik.json'dan üretir.
 // Kullanım (proje kökünde):  node scripts/yazi-listesi.js
 // blog/index.html → <!--SON-YAZILAR-->…<!--/SON-YAZILAR--> arası: tüm yazılar
+// projeler/index.html → <!--PROJE-LISTESI-->…<!--/PROJE-LISTESI--> arası: proje bağlantıları
 // Tüm sayfaların footer'ı → <!--FOOTER-YAZILAR-->…<!--/FOOTER-YAZILAR--> arası: "Laboratuvardan notlar"
 //   ESIK'ten fazla yazı varsa ilk GORUNEN kadarı açık, kalanı "Daha fazla" düğmesiyle açılır.
 const fs = require("fs"), path = require("path");
@@ -35,6 +36,10 @@ function htmlDosyalari(d, acc = []) {
   return acc;
 }
 degistir("blog/index.html", "SON-YAZILAR", liste(yazilar, "son-liste"), true);
+// Projeler sayfası → <!--PROJE-LISTESI-->…<!--/PROJE-LISTESI--> arası: yayındaki projelere düz linkler (/projeler/<proje>/)
+const projeler = (veri.projects || []).filter((p) => p && p.active !== false && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(p.slug || p.id || "")))
+  .sort((a, b) => (a.order || 0) - (b.order || 0));
+degistir("projeler/index.html", "PROJE-LISTESI", `<ul class="proje-yedek">${projeler.map((p) => `<li><a href="/projeler/${esc(p.slug || p.id)}/">${esc(p.name)}</a> – ${esc(p.desc || "")}</li>`).join("")}</ul>`, false);
 const fh = footerHtml(); let n = 0;
 for (const d of htmlDosyalari(kok)) if (degistir(d, "FOOTER-YAZILAR", fh, false)) n++;
 console.log(yazilar.length + " yazı · blog listesi ve " + n + " sayfanın footer'ı güncellendi");

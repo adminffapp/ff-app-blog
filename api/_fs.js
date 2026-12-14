@@ -39,4 +39,42 @@ async function firestorePosts() {
   });
 }
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-module.exports = { posts, esc };
+
+// Projeler: yalnız sitenin veri dosyasından (panel yazar). Gizli (active:false) projeler dahil edilmez.
+// Adres: /projeler/<slug>/ ; slug yoksa id kullanılır.
+async function projects() {
+  let d = null;
+  try { d = JSON.parse(fsys.readFileSync(path.join(process.cwd(), "veri", "icerik.json"), "utf8")); } catch (e) {}
+  if (!d) { try { const r = await fetch("https://ffapplabs.com/veri/icerik.json", { cache: "no-store" }); if (r.ok) d = await r.json(); } catch (e) {} }
+  if (!d || !Array.isArray(d.projects)) throw new Error("projeler okunamadı");
+  return d.projects.filter((p) => p && p.active !== false).map((p) => Object.assign({}, p, { slug: String(p.slug || p.id || "").toLowerCase() }))
+    .filter((p) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)).sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+// Güvenli Markdown (assets/brand.js içindeki md() ile aynı kurallar; sunucuda HTML üretmek için)
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#|mailto:)[^\s)]*)\)/g, (m, a, u) => '<a href="' + u + '"' + (/^https?:/.test(u) ? ' rel="noopener"' : "") + ">" + a + "</a>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  return s;
+}
+function md(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n"), out = [];
+  let i = 0, buf = [];
+  const para = () => { if (buf.length) out.push("<p>" + inline(buf.join(" ")) + "</p>"); buf = []; };
+  while (i < lines.length) {
+    const l = lines[i]; let m;
+    if (/^```/.test(l)) { para(); const code = []; i++; while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]); i++; out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); continue; }
+    if ((m = /^(#{1,3})\s+(.*)$/.exec(l))) { para(); const lv = m[1].length + 1; out.push("<h" + lv + ">" + inline(m[2]) + "</h" + lv + ">"); i++; continue; }
+    if (/^>\s?/.test(l)) { para(); const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, "")); out.push("<blockquote>" + inline(q.join(" ")) + "</blockquote>"); continue; }
+    if (/^\s*([-*])\s+/.test(l)) { para(); const u = []; while (i < lines.length && /^\s*([-*])\s+/.test(lines[i])) u.push("<li>" + inline(lines[i++].replace(/^\s*[-*]\s+/, "")) + "</li>"); out.push("<ul>" + u.join("") + "</ul>"); continue; }
+    if (/^\s*\d+\.\s+/.test(l)) { para(); const o = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) o.push("<li>" + inline(lines[i++].replace(/^\s*\d+\.\s+/, "")) + "</li>"); out.push("<ol>" + o.join("") + "</ol>"); continue; }
+    if (/^---+\s*$/.test(l)) { para(); out.push("<hr>"); i++; continue; }
+    if (!l.trim()) { para(); i++; continue; }
+    buf.push(l.trim()); i++;
+  }
+  para(); return out.join("\n");
+}
+module.exports = { posts, projects, md, esc };
