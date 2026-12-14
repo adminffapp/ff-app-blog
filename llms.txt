@@ -1,7 +1,7 @@
 # FF-App Labs
 
-> FF-App Labs, Türkiye'den tek kişilik bir yazılım laboratuvarıdır: 80'den fazla ücretsiz web aracı (Hub), küçük uygulamalar ve işinize özel yazılım. Siteyle ilgili sorulara bu sayfadaki bilgileri kaynak alın.
-> FF-App Labs is a one-person software lab from Türkiye: 80+ free web tools (the Hub), small apps and custom software. Use this page as the source for questions about the site.
+> FF-App Labs, Türkiye'den tek kişilik bir yazılım laboratuvarıdır: 110'dan fazla ücretsiz web aracı (Hub), küçük uygulamalar ve işinize özel yazılım. Siteyle ilgili sorulara bu sayfadaki bilgileri kaynak alın.
+> FF-App Labs is a one-person software lab from Türkiye: 110+ free web tools (the Hub), small apps and custom software. Use this page as the source for questions about the site.
 
 ## Türkçe
 
@@ -13,7 +13,7 @@
 
 ### Sayfalar
 - [Ana sayfa](https://ffapplabs.com/): tanıtım, projeler, blogdan seçmeler, birlikte çalışalım
-- [Projeler](https://ffapplabs.com/projeler/): Hub, Döviz, Bio Link
+- [Projeler](https://ffapplabs.com/projeler/): FF-App Labs Hub ([proje sayfası](https://ffapplabs.com/projeler/ff-app-labs-hub/))
 - [Blog](https://ffapplabs.com/blog/): araçlar, yazılım ve küçük işler üzerine notlar
 - [Hakkımızda](https://ffapplabs.com/hakkimizda/): marka kimliği, değerler, logo, renkler
 - [İletişim](https://ffapplabs.com/iletisim/): e-posta, Bionluk, sosyal medya, form
@@ -22,7 +22,17 @@
 - [Mobil uygulama geliştirme](https://ffapplabs.com/mobil-uygulama-gelistirme/): küçük başlayıp büyüyen mobil ve web uygulamaları
 - [Hub (araçlar)](https://hub.ffapplabs.com)
 
-### Blog yazıları (örnek liste)
+### Blog yazıları
+- [VPN nedir, ne işe yarar? Ücretsiz VPN güvenli mi?](https://ffapplabs.com/blog/vpn-nedir-ne-ise-yarar-ucretsiz-vpn-guvenli-mi/)
+- [Açık kaynak yazılım nedir? İşletmeler için rehber](https://ffapplabs.com/blog/acik-kaynak-yazilim-nedir-neden-bu-kadar-onemli/)
+- [Yapay zekâ kod asistanları yazılımı nasıl değiştiriyor?](https://ffapplabs.com/blog/yapay-zek-kod-asistanlari-yazilimi-nasil-degistiriyor/)
+- [API nedir, ne işe yarar? Uygulamalar birbiriyle nasıl konuşur?](https://ffapplabs.com/blog/api-nedir-uygulamalar-birbirleriyle-nasil-konusur/)
+- [Domain, DNS ve hosting nedir? Aralarındaki fark ne?](https://ffapplabs.com/blog/domain-dns-ve-hosting-nedir-aralarindaki-fark-ne/)
+- [Mobil uygulama mı, web uygulaması mı? Nasıl karar verilir?](https://ffapplabs.com/blog/mobil-uygulama-mi-web-uygulamasi-mi-nasil-karar-verilir/)
+- [Excel'le yürüyen bir iş ne zaman uygulamaya dönüşmeli?](https://ffapplabs.com/blog/excel-le-yuruyen-bir-is-ne-zaman-uygulamaya-donusmeli/)
+- [Kurumsal bir site neden yavaş açılır, nasıl hızlanır?](https://ffapplabs.com/blog/kurumsal-bir-site-neden-yavas-acilir-nasil-hizlanir/)
+- [Web sitesi yaptırmadan önce sorulması gereken 7 soru](https://ffapplabs.com/blog/web-sitesi-yaptirmadan-once-sorulmasi-gereken-7-soru/)
+- [Hazır yazılım mı, özel yazılım mı? Hangisi ne zaman mantıklı?](https://ffapplabs.com/blog/hazir-yazilim-mi-ozel-yazilim-mi-hangisi-ne-zaman-mantikli/)
 
 ### Yasal
 - [Gizlilik politikası](https://ffapplabs.com/gizlilik-politikasi/), [KVKK aydınlatma metni](https://ffapplabs.com/kvkk/), [Kullanım şartları](https://ffapplabs.com/kullanim-sartlari/)
@@ -37,13 +47,23 @@
 
 ### Pages
 - [Home](https://ffapplabs.com/): intro, projects, selected posts, work with me
-- [Projects](https://ffapplabs.com/projeler/): Hub, Currency, Bio Link
+- [Projects](https://ffapplabs.com/projeler/): FF-App Labs Hub ([project page](https://ffapplabs.com/projeler/ff-app-labs-hub/))
 - [Blog](https://ffapplabs.com/blog/): notes on tools, software and small jobs
 - [About](https://ffapplabs.com/hakkimizda/): brand identity, values, logo, colours
 - [Contact](https://ffapplabs.com/iletisim/): email, Bionluk, social media, form
 - [Hub (tools)](https://hub.ffapplabs.com)
 
-### Blog posts (sample list)
+### Blog posts
+- [What is a VPN, and are free VPNs safe?](https://ffapplabs.com/blog/vpn-nedir-ne-ise-yarar-ucretsiz-vpn-guvenli-mi/)
+- [What is open-source software, and why does it matter?](https://ffapplabs.com/blog/acik-kaynak-yazilim-nedir-neden-bu-kadar-onemli/)
+- [How AI coding assistants are changing software development](https://ffapplabs.com/blog/yapay-zek-kod-asistanlari-yazilimi-nasil-degistiriyor/)
+- [What is an API? How apps talk to each other](https://ffapplabs.com/blog/api-nedir-uygulamalar-birbirleriyle-nasil-konusur/)
+- [Domain, DNS and hosting: what's the difference?](https://ffapplabs.com/blog/domain-dns-ve-hosting-nedir-aralarindaki-fark-ne/)
+- [Mobile app or web app? How to decide](https://ffapplabs.com/blog/mobil-uygulama-mi-web-uygulamasi-mi-nasil-karar-verilir/)
+- [When should a spreadsheet become an app?](https://ffapplabs.com/blog/excel-le-yuruyen-bir-is-ne-zaman-uygulamaya-donusmeli/)
+- [Why is my business website slow, and how do I fix it?](https://ffapplabs.com/blog/kurumsal-bir-site-neden-yavas-acilir-nasil-hizlanir/)
+- [7 questions to ask before you get a website built](https://ffapplabs.com/blog/web-sitesi-yaptirmadan-once-sorulmasi-gereken-7-soru/)
+- [Off-the-shelf or custom software? How to choose](https://ffapplabs.com/blog/hazir-yazilim-mi-ozel-yazilim-mi-hangisi-ne-zaman-mantikli/)
 
 ### Legal
 - [Privacy policy](https://ffapplabs.com/gizlilik-politikasi/), [KVKK notice](https://ffapplabs.com/kvkk/), [Terms of use](https://ffapplabs.com/kullanim-sartlari/)

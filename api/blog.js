@@ -66,16 +66,24 @@ module.exports = async (req, res) => {
   html = html.replace("</head>", `<script type="application/ld+json">${json(ld)}</script><script>window.FF_YAZI=${json(slug)};</script></head>`);
 
   // yazının kendisi (JS çalışmasa da tam metin görünür; post.js yüklenince seçili dilde yeniden çizer)
-  const ust = [tarih(p.publishedAt), p.readMin ? `${p.readMin} dk okuma` : ""].filter(Boolean).join(" · ");
   const cta = CTA_SLUGS.has(slug) ? '<aside class="yazi-cta"><h3>Projenizi konuşalım</h3><p>Aklınızda bir site, uygulama ya da işinizi kolaylaştıracak bir araç varsa ihtiyacınızı birlikte netleştirelim.</p><a class="btn" href="/iletisim/?konu=is">İletişime geçin</a></aside>' : "";
-  const govde = `<p class="small"><a class="back" href="/blog/">← Tüm yazılar</a></p><h1>${esc(p.title)}</h1>${ust ? `<p class="small">${esc(ust)}</p>` : ""}` +
-    (p.cover && !KAPAK_GOVDE.test(p.body || "") ? `<img class="cover" src="${esc(p.cover)}" alt="">` : "") + `<div class="prose">${md(p.body)}</div>${cta}`;
+  const govdeHtml = md(p.body);
+  // İçindekiler: metindeki ara başlıklar (h2) — md() her başlığa bağlantı kimliği verir
+  const basliklar = [...govdeHtml.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((m) => `<li><a href="#${m[1]}">${m[2].replace(/<[^>]+>/g, "")}</a></li>`);
+  const konu = (p.tags || [])[0];
+  const kunye = [["Yayın", tarih(p.publishedAt)], ["Okuma", p.readMin ? `${p.readMin} dakika` : ""], ["Konu", konu || ""]].filter((x) => x[1])
+    .map((x) => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("");
+  const yan = `<aside class="y-yan" aria-label="Yazı bilgileri"><div class="y-yapis"><a class="back" href="/blog/">← Tüm yazılar</a>` +
+    (kunye ? `<dl class="y-kunye">${kunye}</dl>` : "") +
+    (basliklar.length > 1 ? `<details class="y-icindekiler" open><summary>Bu yazıda</summary><ul>${basliklar.join("")}</ul></details>` : "") + `</div></aside>`;
+  const govde = yan + `<header class="y-bas"><h1>${esc(p.title)}</h1>${p.excerpt ? `<p class="y-ozet">${esc(p.excerpt)}</p>` : ""}</header>` +
+    (p.cover && !KAPAK_GOVDE.test(p.body || "") ? `<img class="cover" src="${esc(p.cover)}" alt="">` : "") + `<div class="prose">${govdeHtml}</div>${cta}`;
   // 3 ilgili yazı: etiket örtüşmesi, sonra yenilik
   const mine = new Set(p.tags || []);
   const ilgili = all.filter((x) => x.slug !== slug && SLUG.test(x.slug))
     .map((x) => ({ x, n: (x.tags || []).filter((t) => mine.has(t)).length }))
     .sort((a, b) => b.n - a.n || String(b.x.publishedAt).localeCompare(String(a.x.publishedAt))).slice(0, 3).map((o) => o.x);
-  const rel = ilgili.length ? `<nav class="ilgili" aria-label="Diğer yazılar"><h2>Diğer yazılar</h2><ul>${ilgili.map((x) => `<li><a href="/blog/${esc(x.slug)}/">${esc(x.title)}</a></li>`).join("")}</ul></nav>` : "";
+  const rel = ilgili.length ? `<nav class="ilgili" aria-label="Diğer yazılar"><h2>Diğer yazılar</h2><ul>${ilgili.map((x) => `<li><a href="/blog/${esc(x.slug)}/">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" width="400" height="225">` : ""}<span>${esc(x.title)}</span></a></li>`).join("")}</ul></nav>` : "";
   html = html.replace(/<article class="card post" id="post">[\s\S]*?<\/article><div id="rel"><\/div>/, () =>
     `<article class="card post" id="post"><p class="small" data-i18n="missing" hidden id="missing">Bu yazı bulunamadı.</p>${govde}</article><div id="rel">${rel}</div>`);
   res.statusCode = 200;
