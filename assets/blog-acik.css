@@ -161,3 +161,4 @@ body.acik .son-tum a{color:var(--k-murekkep)}
   body.acik .brow p{font-size:17.5px}
 }
 @media (prefers-reduced-motion:reduce){body.acik *{transition:none!important}}
+body.acik #riveBgCanvas{display:none}
