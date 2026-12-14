@@ -29,7 +29,7 @@
  ],
  "functions": {
   "api/blog.js": {
-   "includeFiles": "{blog/index.html,veri/icerik.json}"
+   "includeFiles": "{blog/index.html,blog/yazi/index.html,veri/icerik.json}"
   },
   "api/sitemap.js": {
    "includeFiles": "veri/icerik.json"

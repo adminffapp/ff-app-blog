@@ -60,14 +60,38 @@ function inline(s) {
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
   return s;
 }
+// Başlıklara bağlantı verilebilir kimlik: "VPN nasıl çalışır?" -> "vpn-nasil-calisir"
+function anchor(t, used) {
+  const tr = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u" };
+  let id = String(t).replace(/\*\*|`|\[|\]\([^)]*\)/g, "").replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().replace(/[çğıöşüâîû]/g, (c) => tr[c]).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  if (!id) return ""; let n = id, k = 2; while (used.has(n)) n = id + "-" + k++; used.add(n); return n;
+}
 function md(src) {
+  const ids = new Set();
   const lines = String(src || "").replace(/\r/g, "").split("\n"), out = [];
   let i = 0, buf = [];
   const para = () => { if (buf.length) out.push("<p>" + inline(buf.join(" ")) + "</p>"); buf = []; };
   while (i < lines.length) {
     const l = lines[i]; let m;
     if (/^```/.test(l)) { para(); const code = []; i++; while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]); i++; out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); continue; }
-    if ((m = /^(#{1,3})\s+(.*)$/.exec(l))) { para(); const lv = m[1].length + 1; out.push("<h" + lv + ">" + inline(m[2]) + "</h" + lv + ">"); i++; continue; }
+    // Tek başına satırdaki resim → <figure>. Hemen alt satır (boş değilse) resim altı yazısıdır.
+    // ![alt](/assets/blog/x.webp "title")  — yazının ilk bloğu resimse öne çıkan görseldir (16:9, hemen yüklenir).
+    if ((m = /^!\[([^\]]*)\]\(((?:https:\/\/|\/)[^\s)"]+)(?:\s+"([^"]*)")?\)\s*$/.exec(l))) {
+      para(); i++; let cap = "";
+      if (i < lines.length && lines[i].trim() && !/^(#|!\[|>|\||```|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) cap = lines[i++].trim();
+      const ilk = !out.length, w = 1200, h = ilk ? 675 : 800;
+      out.push('<figure class="' + (ilk ? "kapak" : "gorsel") + '"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '"' + (m[3] ? ' title="' + esc(m[3]) + '"' : "") +
+        ' width="' + w + '" height="' + h + '"' + (ilk ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">' + (cap ? "<figcaption>" + inline(cap) + "</figcaption>" : "") + "</figure>");
+      continue;
+    }
+    if ((m = /^(#{1,3})\s+(.*)$/.exec(l))) { para(); const lv = m[1].length + 1, id = anchor(m[2], ids); out.push("<h" + lv + (id ? ' id="' + id + '"' : "") + ">" + inline(m[2]) + "</h" + lv + ">"); i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) { // | a | b | tablo
+      para(); const cells = (r) => r.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, "|")));
+      const head = cells(l); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      out.push('<div class="tablo"><table><thead><tr>' + head.map((c) => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>");
+      continue;
+    }
     if (/^>\s?/.test(l)) { para(); const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, "")); out.push("<blockquote>" + inline(q.join(" ")) + "</blockquote>"); continue; }
     if (/^\s*([-*])\s+/.test(l)) { para(); const u = []; while (i < lines.length && /^\s*([-*])\s+/.test(lines[i])) u.push("<li>" + inline(lines[i++].replace(/^\s*[-*]\s+/, "")) + "</li>"); out.push("<ul>" + u.join("") + "</ul>"); continue; }
     if (/^\s*\d+\.\s+/.test(l)) { para(); const o = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) o.push("<li>" + inline(lines[i++].replace(/^\s*\d+\.\s+/, "")) + "</li>"); out.push("<ol>" + o.join("") + "</ol>"); continue; }

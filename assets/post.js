@@ -1,14 +1,16 @@
-(function(){var E=FFB.esc,cur=null;
+(function(){var E=FFB.esc,cur=null,CTA="",SUNUCU="";
 function slug(){var p=location.pathname.replace(/\/+$/,"").split("/");var s=p[p.length-1];if(s==="yazi"||s==="index.html"||!s)s=new URLSearchParams(location.search).get("s")||"";try{return decodeURIComponent(s);}catch(e){return s;}}
 function draw(){var a=document.getElementById("post");if(!cur){return;}var p=cur,t=FFB.pick(p,"title");
- document.title=t+" | FF-App Labs";var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",FFB.pick(p,"excerpt"));
- a.innerHTML='<p class="small"><a class="back" href="/blog/">← '+E(FFB.t("allPosts"))+'</a></p><h1>'+E(t)+'</h1><p class="small">'+E(FFB.fmtDate(p.publishedAt))+(p.readMin?' · '+p.readMin+' '+E(FFB.t("min")):'')+'</p>'+(p.cover?'<img class="cover" src="'+E(p.cover)+'" alt="">':'')+'<div class="prose">'+FFB.md(FFB.pick(p,"body")||"")+'</div><div class="post-end"><button class="chip" type="button" id="cp">'+E(FFB.t("share"))+'</button></div>';
- document.getElementById("cp").onclick=function(){var b=this;try{navigator.clipboard.writeText(location.href);b.textContent=FFB.t("copied");}catch(e){}};}
+ if(FFB.lang()!=="en"&&SUNUCU){a.innerHTML=SUNUCU;bagla();document.title=FFB.t("pageTitle");return;}
+ document.title=(FFB.lang()==="en"?t:(p.seoTitle||t))+" | FF-App Labs";var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",FFB.pick(p,"excerpt"));
+ a.innerHTML='<p class="small"><a class="back" href="/blog/">← '+E(FFB.t("allPosts"))+'</a></p><h1>'+E(t)+'</h1><p class="small">'+E(FFB.fmtDate(p.publishedAt))+(p.readMin?' · '+p.readMin+' '+E(FFB.t("min")):'')+'</p>'+(p.cover?'<img class="cover" src="'+E(p.cover)+'" alt="">':'')+'<div class="prose">'+FFB.md(FFB.pick(p,"body")||"")+'</div>'+CTA+'<div class="post-end"><button class="chip" type="button" id="cp">'+E(FFB.t("share"))+'</button></div>';
+ bagla();}
+function bagla(){var b=document.getElementById("cp");if(b)b.onclick=function(){try{navigator.clipboard.writeText(location.href);b.textContent=FFB.t("copied");}catch(e){}};}
 function ldjson(p){var o={"@context":"https://schema.org","@type":"BlogPosting",headline:p.title,description:p.excerpt,datePublished:p.publishedAt,inLanguage:"tr",image:(p.cover&&/^(https:|\/)/.test(p.cover))?p.cover:undefined,mainEntityOfPage:location.href,author:{"@type":"Organization",name:"FF-App Labs"},publisher:{"@type":"Organization",name:"FF-App Labs"}};var s=document.createElement("script");s.type="application/ld+json";s.textContent=JSON.stringify(o);document.head.appendChild(s);}
 function related(all){var r=document.getElementById("rel"),o=all.filter(function(x){return (x.slug||x.id)!==(cur.slug||cur.id);}).slice(0,3);
  r.innerHTML=o.length?'<h2 style="font-family:Georgia,serif;font-size:24px;margin:30px 0 4px;color:#E4D5B7">'+E(FFB.t("related"))+'</h2><div class="bgrid" style="margin-top:14px">'+o.map(function(p,i){var t=[["#3A2C1E","#E4D5B7"],["#E4D5B7","#1E160F"],["#2A1F15","#E4D5B7"]][i%3];return '<a class="bcard" href="/blog/'+encodeURIComponent(p.slug||p.id)+'/"><div class="ph" style="--c1:'+t[0]+';--c2:'+t[1]+'">'+(p.cover?'<img src="'+E(p.cover)+'" alt="" loading="lazy">':'')+'</div><div class="bd"><h3>'+E(FFB.pick(p,"title"))+'</h3><span class="meta">'+E(FFB.fmtDate(p.publishedAt))+'</span></div></a>';}).join("")+'</div>':"";}
 function init(){var s=slug();FFB.getPosts().then(function(all){var p=all.filter(function(x){return (x.slug||x.id)===s;})[0];
  if(!p){document.getElementById("missing").hidden=false;var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m);return;}
- cur=p;ldjson(p);var c=document.getElementById("canon");if(c)c.href="https://ffapplabs.com/blog/"+encodeURIComponent(s);draw();related(all);FFB.hit(s);});}
-document.addEventListener("DOMContentLoaded",function(){FFB.applyI18n();init();});
+ cur=p;if(!window.FF_YAZI)ldjson(p);var c=document.getElementById("canon");if(c)c.href="https://ffapplabs.com/blog/"+encodeURIComponent(s)+"/";draw();related(all);FFB.hit(s);});}
+document.addEventListener("DOMContentLoaded",function(){var k=document.querySelector("#post .yazi-cta");if(k)CTA=k.outerHTML;if(window.FF_YAZI){var po=document.getElementById("post");if(po&&po.querySelector("h1"))SUNUCU=po.innerHTML;}FFB.applyI18n();init();});
 document.addEventListener("ffb:lang",draw);})();
