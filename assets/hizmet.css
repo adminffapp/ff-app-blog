@@ -8,3 +8,19 @@
 .hz nav.sticky{top:var(--hz-ust,0px)}
 .hz section[id]{scroll-margin-top:calc(var(--hz-ust,0px) + 64px)}
 .hz details>summary{list-style:none}
+/* içerik eklemeleri (iyileştirme belgesi) */
+.hz .hz-blok{display:block}
+.hz .hz-liste{display:grid;gap:.55rem;margin-top:.9rem}
+.hz .hz-liste li{display:flex;gap:.6rem;align-items:flex-start;color:var(--color-muted);line-height:1.6}
+.hz .hz-liste li svg{margin-top:.15rem}
+.hz .hz-teslim{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--color-line);font-size:.875rem;line-height:1.6;color:var(--color-muted)}
+.hz .hz-teslim b,.hz .hz-cikti b{color:var(--color-paper);font-weight:600}
+.hz .hz-not{font-size:.875rem;line-height:1.6;color:var(--color-muted)}
+.hz .hz-buyuk{font-family:var(--font-display);font-weight:800;font-size:clamp(2.4rem,4.5vw,3.4rem);letter-spacing:-.05em;line-height:1;color:var(--color-acid)}
+.hz #stage-detail{display:grid;gap:1.1rem}
+.hz .hz-adim h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem}
+.hz .hz-sure{font-family:var(--font-mono);font-size:.8rem;font-weight:500;color:var(--service)}
+.hz .hz-adim p{margin-top:.35rem}
+.hz .hz-cikti{font-size:.875rem;color:var(--color-muted)}
+.hz .hz-adim[hidden]{display:none}
+@media (width<40rem){.hz .hz-mobil-gizle{display:none}}
